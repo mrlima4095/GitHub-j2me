@@ -68,6 +68,8 @@ public class GH implements CommandListener, ItemCommandListener, ItemStateListen
 		void openRedditLinkFromGH(String url);
 		/** Offers the URL to the host router before falling back to the device browser. */
 		boolean openSharedLink(String url);
+		/** Opens an external URL, letting the host apply its HTTPS proxy setting. */
+		boolean openExternalUrl(String url) throws javax.microedition.io.ConnectionNotFoundException;
 		String getHostLanguage();
 		void openMIDPlayNowPlayingFromGH();
 	}
@@ -2876,7 +2878,9 @@ public class GH implements CommandListener, ItemCommandListener, ItemStateListen
 			if (host instanceof GH.Host && ((GH.Host) host).openSharedLink(url)) {
 				return;
 			}
-			if (host.platformRequest(url)) destroyApp(true);
+			if (host instanceof GH.Host) {
+				if (((GH.Host) host).openExternalUrl(url)) destroyApp(true);
+			} else if (host.platformRequest(url)) destroyApp(true);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
