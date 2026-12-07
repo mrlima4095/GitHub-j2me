@@ -353,13 +353,17 @@ public class GH implements CommandListener, ItemCommandListener, ItemStateListen
 
 	// region MIDlet
 
+	private static boolean hostAboutMode;
 	public static void openAboutFromHost(MIDlet app, Runnable onExit) {
+		hostAboutMode = true;
 		open(app, onExit);
 		if (midlet != null) midlet.showAboutForm();
 	}
 
+	private static Displayable hostAboutForm;
 	private void showAboutForm() {
 		CanvasForm f = new CanvasForm("About");
+		hostAboutForm = f;
 		f.addCommand(backCmd);
 		f.setCommandListener(this);
 		try {
@@ -720,6 +724,11 @@ public class GH implements CommandListener, ItemCommandListener, ItemStateListen
 	// region UI Listeners
 
 	public void commandAction(Command c, Displayable d) {
+		if (c == backCmd && hostAboutMode && d == hostAboutForm) {
+			hostAboutMode = false;
+			hostAboutForm = null;
+			if (exitHandler != null) { exitHandler.run(); return; }
+		}
 		// unsaved settings discard prompt
 		if (discardSettingsPrompt) {
 			discardSettingsPrompt = false;
